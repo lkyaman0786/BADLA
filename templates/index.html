@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BADLA SOFT | Live Options Spread Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #04050a;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #0d101d 0%, #04050a 80%);
+            --card-bg: rgba(10, 12, 24, 0.75);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --card-border-glow: rgba(79, 70, 229, 0.35);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #334155;
+            
+            --accent-color: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.3);
+            
+            --success-color: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.06);
+            --success-text: #34d399;
+            
+            --danger-color: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.08);
+            --danger-text: #f87171;
+            
+            --orange-color: #f97316;
+            --orange-bg: rgba(249, 115, 22, 0.06);
+            --orange-text: #fb923c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 150px; /* space for console */
+        }
+
+        /* Scrollbars styling */
+        ::-webkit-scrollbar {
+            width: 3px;
+            height: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* Top Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            border-bottom: 1px solid var(--card-border);
+            background: rgba(4, 5, 10, 0.9);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-logo {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+            border-radius: 5px;
+            box-shadow: 0 0 8px var(--accent-glow);
+            position: relative;
+        }
+
+        .brand-logo::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border: 1.5px solid white;
+            border-top: none;
+            border-right: none;
+            transform: rotate(-45deg);
+            top: 5px;
+            left: 6px;
+        }
+
+        .brand-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-sub {
+            font-size: 0.55rem;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 1px 3px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .client-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+            padding: 3px 8px;
+            border-radius: 15px;
+            border: 1px solid var(--card-border);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--danger-color);
+            position: relative;
+        }
+
+        .status-dot.connected {
+            background-color: var(--success-color);
+            box-shadow: 0 0 5px var(--success-color);
+        }
+
+        .status-dot.connected::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            opacity: 0.5;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.35); }
+            50% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.85); }
+            100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.35); }
+        }
+
+        .status-text {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1650px;
+            margin: 15px auto 10px auto;
+            padding: 0 12px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: relative;
+            padding-left: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            background: var(--accent-color);
+            border-radius: 1px;
+            box-shadow: 0 0 5px var(--accent-glow);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Buttons styling */
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3730a3, #4338ca);
+            color: white;
+            box-shadow: 0 1px 5px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-0.5px);
+            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+            border-color: var(--card-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger-text);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.22);
+            transform: translateY(-0.5px);
+        }
+
+        /* Segment Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.01);
+            padding: 2px;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 12px;
+            max-width: fit-content;
+        }
+
+        .tab {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            color: var(--text-secondary);
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: rgba(79, 70, 229, 0.1);
+            color: #c7d2fe;
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            font-weight: 600;
+        }
+
+        /* Strategy Grid */
+        .strategy-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Strategy Card */
+        .strat-card {
+            padding: 10px 14px;
+            position: relative;
+            transition: border-color 0.15s ease;
+        }
+
+        .strat-card:hover {
+            border-color: rgba(79, 70, 229, 0.15);
+        }
+
+        /* Header controls */
+        .strat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            flex-wrap: wrap;
+        }
+
+        .strat-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .strat-badge {
+            font-size: 0.85rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0b0f19, #151a2d);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--card-border);
+            text-transform: uppercase;
+        }
+
+        .strat-info-tag {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.01);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .strat-info-tag span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .strat-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .control-label {
+            font-size: 0.58rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .input-dark {
+            background: rgba(4, 5, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            outline: none;
+            transition: all 0.15s ease;
+            width: 70px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .input-dark:focus {
+            border-color: var(--accent-color);
+            background: rgba(4, 5, 10, 0.85);
+        }
+
+        .select-dark {
+            background: rgba(4, 5, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            outline: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            font-weight: 600;
+            width: 130px;
+        }
+
+        .btn-go {
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.01);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            font-weight: 700;
+            font-size: 0.76rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-go.active {
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-delete-icon {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 3px;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-delete-icon:hover {
+            color: var(--danger-text);
+            background: rgba(239, 68, 68, 0.06);
+        }
+
+        /* Badla Summary Badges */
+        .badla-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .badla-badge {
+            display: flex;
+            flex-direction: column;
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px solid transparent;
+            min-width: 68px;
+            align-items: center;
+        }
+
+        .badla-badge.buy {
+            background: var(--success-bg);
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .badla-badge.sell {
+            background: var(--orange-bg);
+            border-color: rgba(249, 115, 22, 0.15);
+        }
+
+        .badla-badge.buy .badla-label { color: var(--success-text); }
+        .badla-badge.sell .badla-label { color: var(--orange-text); }
+
+        .badla-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badla-badge.buy .badla-val { color: var(--success-text); }
+        .badla-badge.sell .badla-val { color: var(--orange-text); }
+
+        /* Legs Table Styling - De-Cluttered minimal layout */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            background: rgba(4, 5, 10, 0.1);
+        }
+
+        .legs-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.78rem;
+        }
+
+        .legs-table th {
+            background: rgba(8, 10, 20, 0.8);
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 5px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        .legs-table td {
+            padding: 3px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+            font-weight: 500;
+            vertical-align: middle;
+        }
+
+        .legs-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Inline Input Fields inside table rows */
+        .leg-cell-input {
+            background: rgba(4, 5, 10, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            outline: none;
+            width: 65px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .leg-cell-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .leg-cell-select {
+            background: rgba(4, 5, 10, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: white;
+            padding: 2px 3px;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            outline: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .leg-cell-select.ce-pe {
+            width: 46px;
+            text-align: center;
+        }
+
+        .leg-cell-select.action-type {
+            width: 58px;
+            text-align: center;
+        }
+
+        .col-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+        }
+
+        .leg-row-delete {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .leg-row-delete:hover {
+            color: var(--danger-text);
+        }
+
+        /* Strategy Footer Log */
+        .strat-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.005);
+            padding: 4px 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.74rem;
+        }
+
+        .strat-log-msg {
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+        }
+
+        .strat-log-icon {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .strat-log-icon.active {
+            background-color: var(--success-color);
+            box-shadow: 0 0 3px var(--success-color);
+        }
+
+        .strat-log-icon.triggered {
+            background-color: #f59e0b;
+            box-shadow: 0 0 3px #f59e0b;
+        }
+
+        .strat-log-icon.error {
+            background-color: var(--danger-color);
+            box-shadow: 0 0 3px var(--danger-color);
+        }
+
+        .last-update-time {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Console styling */
+        .system-console {
+            background: #020204;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 110px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .console-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 16px;
+            background: rgba(8, 10, 20, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .console-title {
+            font-size: 0.68rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .console-body {
+            flex: 1;
+            padding: 6px 16px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: #8c9bbd;
+            line-height: 1.35;
+            background: #010103;
+        }
+
+        .console-line {
+            margin-bottom: 2px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .console-ts {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .console-text.error { color: #f87171; }
+        .console-text.success { color: #34d399; }
+        .console-text.warning { color: #fb923c; }
+        .console-text.info { color: #60a5fa; }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(2, 3, 5, 0.85);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-container {
+            width: 380px;
+            max-width: 90%;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: #0a0b12;
+            padding: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            transform: scale(0.97);
+            transition: transform 0.15s ease;
+        }
+
+        .modal-overlay.show .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            cursor: pointer;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-bottom: 10px;
+        }
+
+        .form-label {
+            font-size: 0.62rem;
+            font-weight: bold;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        .form-input {
+            background: rgba(4, 5, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 5px;
+            padding: 6px 10px;
+            color: white;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease;
+            font-size: 0.78rem;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-color);
+            background: rgba(4, 5, 10, 0.8);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.005);
+            border-radius: 8px;
+            border: 1.5px dashed rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .empty-state-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .icon {
+            width: 12px;
+            height: 12px;
+            stroke-width: 2;
+            fill: none;
+            stroke: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-logo"></div>
+            <div>
+                <h1 class="brand-title">BADLA SOFT</h1>
+                <p style="font-size: 0.54rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.2px;">LIVE OPTIONS DIFF ENGINE</p>
+            </div>
+            <span class="brand-sub">PRO</span>
+        </div>
+
+        <div class="connection-status">
+            <button class="btn btn-danger" style="box-shadow: 0 0 6px rgba(239, 68, 68, 0.35); animation: pulse-red 2s infinite; font-weight: 800; font-size: 0.78rem; border-color: rgba(239, 68, 68, 0.4);" onclick="triggerPanicStop()">
+                🚨 EMERGENCY STOP
+            </button>
+
+            <div class="client-info">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 11px; height: 11px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span id="client-name">Loading Profile...</span>
+                <span id="client-code" style="color: #818cf8; font-weight: bold; font-family: monospace;">(----)</span>
+            </div>
+            
+            <div class="client-info">
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-text" id="status-text">DISCONNECTED</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <div class="dashboard-header">
+            <div>
+                <h2 class="section-title">Spread Strategies Dashboard</h2>
+                <p style="color: var(--text-secondary); font-size: 0.72rem; margin-top: 2px;">Configure option leg strikes live and monitor real-time badla differences.</p>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="clearAllLogs()">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"></path></svg>
+                    Clear Terminal
+                </button>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <svg class="icon" viewBox="0 0 24 24" style="stroke: white;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Add Strategy
+                </button>
+            </div>
+        </div>
+
+        <!-- Strategy Segment tabs -->
+        <div class="tabs">
+            <div class="tab active" id="tab-nfo" onclick="switchSegment('NFO')">NFO Options (Equity & Index)</div>
+            <div class="tab" id="tab-mcx" onclick="switchSegment('MCX')">MCX Commodity Options</div>
+        </div>
+
+        <!-- Strategy List Grid -->
+        <section class="strategy-grid" id="strategies-list">
+            <div class="empty-state">
+                <div class="empty-state-title">Loading Strategies...</div>
+                <div class="empty-state-text">Fetching configured strategies from backend engine. Please wait.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom System Terminal Console -->
+    <footer class="system-console" id="terminal-console">
+        <div class="console-header">
+            <div class="console-title">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 11px; height: 11px;"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                Real-Time Trading Engine Console Log
+            </div>
+            <div class="last-update-time" id="engine-status-time">Last update: --:--:--</div>
+        </div>
+        <div class="console-body" id="console-logs">
+            <div class="console-line">
+                <span class="console-ts">[--:--:--]</span>
+                <span class="console-text info">System console initialized. Waiting for streaming packets...</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Simplified Add Strategy Modal -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-container glass-panel">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Strategy Spread</h3>
+                <button class="modal-close" onclick="closeAddModal()">&times;</button>
+            </div>
+            
+            <form id="strategy-form" onsubmit="submitStrategyForm(event)">
+                <div class="form-group">
+                    <label class="form-label">Strategy Symbol / Stock Name</label>
+                    <input type="text" class="form-input" id="form-symbol" placeholder="e.g. DLF, NIFTY, GOLD" required oninput="handleSymbolChange(this.value)" list="symbol-list">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Exchange Segment</label>
+                    <select class="form-input" id="form-segment" onchange="handleSegmentChange(this.value)">
+                        <option value="NFO">NFO (Equity & Index Options)</option>
+                        <option value="MCX">MCX (Commodity Options)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Default Expiry</label>
+                    <input type="text" class="form-input" id="form-expiry" placeholder="e.g. 25-Jun-2026 or 25aug206" required list="expiry-list">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">Strategy Multiplier (Lot)</label>
+                        <input type="number" class="form-input" id="form-multiplier" value="1" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Number of Legs</label>
+                        <input type="number" class="form-input" id="form-legs-count" value="2" min="1" max="6" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Initialize Strategy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core Interactive Javascript -->
+    <script>
+        let currentSegment = 'NFO'; // NFO or MCX
+        let nfoExpiries = [];
+        let mcxExpiries = [];
+        let nfoSymbols = [];
+        let mcxSymbols = [];
+        let activeStrategies = {};
+        let lastStrategyKeys = []; // Array of active IDs rendered to detect additions/deletions
+
+        // Load active state from backend every 1 second
+        async function fetchAppState() {
+            try {
+                const response = await fetch('/api/state');
+                if (!response.ok) throw new Error('API server unreachable');
+                
+                const data = await response.json();
+                
+                // Update client and connection details
+                document.getElementById('client-name').innerText = data.profile_name || 'Not Logged In';
+                document.getElementById('client-code').innerText = data.client_code ? `(${data.client_code})` : '(----)';
+                
+                const statusDot = document.getElementById('status-dot');
+                const statusText = document.getElementById('status-text');
+                if (data.connected) {
+                    statusDot.className = 'status-dot connected';
+                    statusText.innerText = 'Connected';
+                    statusText.style.color = 'var(--success-color)';
+                } else {
+                    statusDot.className = 'status-dot';
+                    statusText.innerText = 'Disconnected';
+                    statusText.style.color = 'var(--danger-color)';
+                }
+
+                // Cache expiries and symbols
+                nfoExpiries = data.nfo_expiries || [];
+                mcxExpiries = data.mcx_expiries || [];
+                nfoSymbols = data.nfo_symbols || [];
+                mcxSymbols = data.mcx_symbols || [];
+                
+                // Update dynamic autocomplete suggestions
+                updateExpiryDatalist();
+                updateSymbolDatalist();
+
+                // Render strategies & logs
+                activeStrategies = data.strategies || {};
+                renderStrategies();
+                renderLogs(data.logs || []);
+                
+                document.getElementById('engine-status-time').innerText = 'Last update: ' + new Date().toLocaleTimeString();
+
+            } catch (error) {
+                console.error('Error fetching state:', error);
+                document.getElementById('status-dot').className = 'status-dot';
+                document.getElementById('status-text').innerText = 'ERROR';
+                document.getElementById('status-text').style.color = 'var(--danger-color)';
+            }
+        }
+
+        // Periodically run fetch
+        setInterval(fetchAppState, 1000);
+        fetchAppState(); // Initial call
+
+        // Switch tab segment NFO/MCX
+        function switchSegment(segment) {
+            currentSegment = segment;
+            document.getElementById('tab-nfo').className = segment === 'NFO' ? 'tab active' : 'tab';
+            document.getElementById('tab-mcx').className = segment === 'MCX' ? 'tab active' : 'tab';
+            renderStrategies();
+        }
+
+        // Render strategy lists based on active segment
+        function renderStrategies() {
+            const listEl = document.getElementById('strategies-list');
+            const filteredStratKeys = Object.keys(activeStrategies).filter(key => {
+                const strat = activeStrategies[key];
+                if (!strat) return false; // Safe check for locally deleted strategies
+                const firstLegExch = strat.legs && strat.legs.length > 0 ? strat.legs[0].exch_seg : 'NFO';
+                return currentSegment === 'MCX' ? firstLegExch === 'MCX' : firstLegExch !== 'MCX';
+            });
+
+            // Sort keys so strategies maintain consistent positions
+            filteredStratKeys.sort((a, b) => parseInt(a) - parseInt(b));
+
+            // Detect if full re-render is needed
+            const needFullRender = JSON.stringify(filteredStratKeys) !== JSON.stringify(lastStrategyKeys);
+
+            if (needFullRender) {
+                lastStrategyKeys = filteredStratKeys;
+                if (filteredStratKeys.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-title">No Active ${currentSegment} Strategies</div>
+                            <div class="empty-state-text">Create a new spread strategy using the "Add Strategy" button to start monitoring live differences.</div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                filteredStratKeys.forEach(h_row => {
+                    html += generateStrategyCardHtml(h_row);
+                });
+                listEl.innerHTML = html;
+            } else {
+                // Lightweight live update: updates only text content, backgrounds, and unfocused inputs!
+                filteredStratKeys.forEach(h_row => {
+                    updateLiveStrategyValues(h_row);
+                });
+            }
+        }
+
+        // Generate full card HTML with clutter-free columns
+        function generateStrategyCardHtml(h_row) {
+            const strat = activeStrategies[h_row];
+            const multiplier = strat.strategy_lot || 1;
+            const targetBuyVal = strat.target_buy !== null ? strat.target_buy : '';
+            const targetSellVal = strat.target_sell !== null ? strat.target_sell : '';
+            const expiries = currentSegment === 'MCX' ? mcxExpiries : nfoExpiries;
+
+            return `
+                <article class="strat-card glass-panel" id="strat-card-${h_row}">
+                    
+                    <!-- Header -->
+                    <div class="strat-header">
+                        <div class="strat-meta">
+                            <span class="strat-badge" id="badge-sym-${h_row}">${strat.symbol}</span>
+                            <div class="strat-info-tag">Expiry: <span id="span-exp-${h_row}">${strat.expiry}</span></div>
+                        </div>
+
+                        <div class="strat-controls">
+                            <div class="control-group">
+                                <label class="control-label">Multiplier (Lot)</label>
+                                <input type="number" min="1" class="input-dark" id="ctrl-lot-${h_row}" value="${multiplier}" 
+                                       onchange="updateStrategyHeader('${h_row}', 'strategy_lot', this.value)">
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">Target Buy</label>
+                                <input type="number" step="0.05" class="input-dark" id="ctrl-tbuy-${h_row}" placeholder="e.g. 5.5" value="${targetBuyVal}" 
+                                       onchange="updateStrategyHeader('${h_row}', 'target_buy', this.value)">
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">Target Sell</label>
+                                <input type="number" step="0.05" class="input-dark" id="ctrl-tsell-${h_row}" placeholder="e.g. -10" value="${targetSellVal}" 
+                                       onchange="updateStrategyHeader('${h_row}', 'target_sell', this.value)">
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">Trade Action</label>
+                                <select class="select-dark" id="ctrl-action-${h_row}" onchange="updateStrategyHeader('${h_row}', 'trade_action', this.value)">
+                                    <option value="" ${strat.trade_action === '' ? 'selected' : ''}>-- SELECT ACTION --</option>
+                                    <option value="BUY NOW" ${strat.trade_action === 'BUY NOW' ? 'selected' : ''}>BUY NOW</option>
+                                    <option value="SELL NOW" ${strat.trade_action === 'SELL NOW' ? 'selected' : ''}>SELL NOW</option>
+                                    <option value="SET TARGET BUY" ${strat.trade_action === 'SET TARGET BUY' ? 'selected' : ''}>SET TARGET BUY</option>
+                                    <option value="SET TARGET SELL" ${strat.trade_action === 'SET TARGET SELL' ? 'selected' : ''}>SET TARGET SELL</option>
+                                    <option value="CANCEL" ${strat.trade_action === 'CANCEL' ? 'selected' : ''}>CANCEL</option>
+                                </select>
+                            </div>
+
+                            <button class="btn-go ${strat.execute_trigger === 'GO' ? 'active' : ''}" id="btn-go-${h_row}" onclick="toggleGoTrigger('${h_row}')">
+                                GO
+                            </button>
+                            
+                            <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.72rem; border-color: rgba(255,255,255,0.06);" onclick="addLegToStrategy('${h_row}')">
+                                <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                Add Leg
+                            </button>
+
+                            <button class="btn-delete-icon" onclick="deleteStrategy('${h_row}')" title="Delete Strategy">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+
+                        <div class="badla-badges">
+                            <div class="badla-badge buy">
+                                <span class="badla-label">Buy Diff</span>
+                                <span class="badla-val" id="badge-buyval-${h_row}">${strat.buy_diff !== null ? strat.buy_diff : '--'}</span>
+                            </div>
+                            <div class="badla-badge sell">
+                                <span class="badla-label">Sell Diff</span>
+                                <span class="badla-val" id="badge-sellval-${h_row}">${strat.sell_diff !== null ? strat.sell_diff : '--'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Minimal Legs Table -->
+                    <div class="table-container">
+                        <table class="legs-table">
+                            <thead>
+                                <tr>
+                                    <th>Strike</th>
+                                    <th>Expiry</th>
+                                    <th>CE/PE</th>
+                                    <th>Action</th>
+                                    <th>Lot Wt.</th>
+                                    <th style="color: #c7d2fe;">LTP</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="legs-body-${h_row}">
+                                ${strat.legs.map((leg, idx) => generateLegRowHtml(h_row, leg, idx, expiries)).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Footer Status -->
+                    <div class="strat-footer">
+                        <div class="strat-log-msg">
+                            <span class="strat-log-icon" id="span-icon-${h_row}"></span>
+                            <span id="span-status-${h_row}">${strat.status || 'Live active.'}</span>
+                        </div>
+                        <div class="last-update-time">Active spread monitoring engine.</div>
+                    </div>
+
+                </article>
+            `;
+        }
+
+        // Generate clutter-free leg row HTML
+        function generateLegRowHtml(h_row, leg, idx, expiries) {
+            return `
+                <tr id="leg-row-${h_row}-${idx}">
+                    <td>
+                        <input type="text" class="leg-cell-input" style="width: 70px;" id="leg-strike-${h_row}-${idx}" value="${leg.strike || ''}" placeholder="e.g. 580"
+                               onchange="updateLegField('${h_row}', ${idx}, 'strike', this.value)">
+                    </td>
+                    <td>
+                        <input type="text" class="leg-cell-input" style="width: 100px;" id="leg-expiry-${h_row}-${idx}" value="${leg.expiry || ''}" placeholder="e.g. 25-Jun-2026" list="expiry-list"
+                               onchange="updateLegField('${h_row}', ${idx}, 'expiry', this.value)">
+                    </td>
+                    <td>
+                        <select class="leg-cell-select ce-pe" id="leg-type-${h_row}-${idx}" onchange="updateLegField('${h_row}', ${idx}, 'opt_type', this.value)">
+                            <option value="CE" ${leg.opt_type === 'CE' ? 'selected' : ''}>CE</option>
+                            <option value="PE" ${leg.opt_type === 'PE' ? 'selected' : ''}>PE</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="leg-cell-select action-type" id="leg-action-${h_row}-${idx}" onchange="updateLegField('${h_row}', ${idx}, 'action', this.value)">
+                            <option value="BUY" ${leg.action === 'BUY' ? 'selected' : ''}>BUY</option>
+                            <option value="SELL" ${leg.action === 'SELL' ? 'selected' : ''}>SELL</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" min="0.1" step="0.5" class="leg-cell-input" style="width: 60px;" id="leg-lot-${h_row}-${idx}" value="${leg.lot || 1.0}"
+                               onchange="updateLegField('${h_row}', ${idx}, 'lot', this.value)">
+                    </td>
+                    <td class="col-mono" style="font-weight: 600; font-size: 0.85rem; color: #a5b4fc;" id="td-ltp-${h_row}-${idx}">--</td>
+                    <td>
+                        <button class="leg-row-delete" onclick="deleteLegFromStrategy('${h_row}', ${idx})" title="Remove Leg">
+                            <svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Targeted DOM selective text diffing
+        const updateText = (elId, text) => {
+            const el = document.getElementById(elId);
+            if (el) {
+                const strText = text !== null && text !== undefined ? String(text) : '--';
+                if (el.innerText !== strText) {
+                    el.innerText = strText;
+                }
+            }
+        };
+
+        // Targeted DOM selective input diffing
+        const updateInputVal = (elId, val) => {
+            const el = document.getElementById(elId);
+            if (el && document.activeElement !== el) {
+                const strVal = val !== null && val !== undefined ? String(val) : '';
+                if (el.value !== strVal) {
+                    el.value = strVal;
+                }
+            }
+        };
+
+        // Dynamic focused-safe real-time UI updates
+        function updateLiveStrategyValues(h_row) {
+            const strat = activeStrategies[h_row];
+            if (!strat) return;
+
+            // Update header values safely with diffing
+            updateText(`badge-buyval-${h_row}`, strat.buy_diff);
+            updateText(`badge-sellval-${h_row}`, strat.sell_diff);
+            
+            // Update inputs safely
+            updateInputVal(`ctrl-lot-${h_row}`, strat.strategy_lot);
+            updateInputVal(`ctrl-tbuy-${h_row}`, strat.target_buy);
+            updateInputVal(`ctrl-tsell-${h_row}`, strat.target_sell);
+
+            // Force update Trade Action dropdown if stopped/empty to provide immediate visual feedback!
+            const actEl = document.getElementById(`ctrl-action-${h_row}`);
+            if (actEl) {
+                const backendVal = strat.trade_action || '';
+                if (backendVal === '' || document.activeElement !== actEl) {
+                    if (actEl.value !== backendVal) {
+                        actEl.value = backendVal;
+                    }
+                }
+            }
+
+            // Update GO button state
+            const goBtn = document.getElementById(`btn-go-${h_row}`);
+            if (goBtn) {
+                const isGo = strat.execute_trigger === 'GO';
+                if (goBtn.classList.contains('active') !== isGo) {
+                    if (isGo) goBtn.classList.add('active');
+                    else goBtn.classList.remove('active');
+                }
+            }
+
+            // Update footer status message
+            updateText(`span-status-${h_row}`, strat.status || 'Live active.');
+            
+            const statusIcon = document.getElementById(`span-icon-${h_row}`);
+            if (statusIcon) {
+                let statusClass = 'strat-log-icon';
+                const lowerStatus = (strat.status || '').toLowerCase();
+                if (lowerStatus.includes('active') || lowerStatus.includes('live')) {
+                    statusClass += ' active';
+                } else if (lowerStatus.includes('waiting') || lowerStatus.includes('trigger')) {
+                    statusClass += ' triggered';
+                } else if (lowerStatus.includes('error') || lowerStatus.includes('failed') || lowerStatus.includes('unconfigured') || lowerStatus.includes('stopped')) {
+                    statusClass += ' error';
+                }
+                if (statusIcon.className !== statusClass) {
+                    statusIcon.className = statusClass;
+                }
+            }
+
+            // Update Leg table body rows
+            const expiries = currentSegment === 'MCX' ? mcxExpiries : nfoExpiries;
+            const tableBody = document.getElementById(`legs-body-${h_row}`);
+            if (!tableBody) return;
+            
+            const domRowsCount = tableBody.children.length;
+            if (domRowsCount !== strat.legs.length) {
+                tableBody.innerHTML = strat.legs.map((leg, idx) => generateLegRowHtml(h_row, leg, idx, expiries)).join('');
+                return;
+            }
+
+            strat.legs.forEach((leg, idx) => {
+                updateInputVal(`leg-strike-${h_row}-${idx}`, leg.strike);
+                updateInputVal(`leg-expiry-${h_row}-${idx}`, leg.expiry);
+                updateInputVal(`leg-type-${h_row}-${idx}`, leg.opt_type);
+                updateInputVal(`leg-action-${h_row}-${idx}`, leg.action);
+                updateInputVal(`leg-lot-${h_row}-${idx}`, leg.lot);
+
+                // Update LTP cell cleanly
+                const ltpVal = leg.ltp !== undefined && leg.ltp !== null ? leg.ltp : '--';
+                updateText(`td-ltp-${h_row}-${idx}`, ltpVal);
+            });
+        }
+
+        // Render console terminal logs
+        let lastConsoleLength = 0;
+        function renderLogs(logs) {
+            if (logs.length === lastConsoleLength) return;
+            
+            const consoleEl = document.getElementById('console-logs');
+            let html = '';
+            
+            logs.forEach(log => {
+                let lvlClass = 'info';
+                if (log.includes('[SUCCESS]')) lvlClass = 'success';
+                else if (log.includes('[ERROR]') || log.includes('[CRITICAL]')) lvlClass = 'error';
+                else if (log.includes('[WARNING]')) lvlClass = 'warning';
+                
+                const tsMatch = log.match(/^\[(.*?)\]/);
+                const ts = tsMatch ? `[${tsMatch[1]}]` : '[INFO]';
+                const body = log.replace(/^\[.*?\]/, '').trim();
+
+                html += `
+                    <div class="console-line">
+                        <span class="console-ts">${ts}</span>
+                        <span class="console-text ${lvlClass}">${body}</span>
+                    </div>
+                `;
+            });
+            
+            consoleEl.innerHTML = html;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+            lastConsoleLength = logs.length;
+        }
+
+        // Post header controls edits - sending h_row as string cleanly
+        async function updateStrategyHeader(h_row, field, value) {
+            try {
+                await fetch('/api/strategy/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        header_row: h_row,
+                        field: field,
+                        value: value
+                    })
+                });
+            } catch (error) {
+                console.error('Error updating strategy header:', error);
+            }
+        }
+
+        // Inline Leg details update POST endpoint - sending h_row as string cleanly
+        async function updateLegField(h_row, leg_idx, field, value) {
+            try {
+                const res = await fetch('/api/strategy/leg/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        header_row: h_row,
+                        leg_index: parseInt(leg_idx),
+                        field: field,
+                        value: value
+                    })
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    console.error('Leg update failed:', err.message);
+                }
+            } catch (error) {
+                console.error('Connection failed updating leg details:', error);
+            }
+        }
+
+        // Dynamic Add Leg to strategy card - sending h_row as string cleanly
+        async function addLegToStrategy(h_row) {
+            try {
+                const res = await fetch('/api/strategy/leg/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ header_row: h_row })
+                });
+                if (res.ok) fetchAppState();
+            } catch (error) {
+                console.error('Error adding leg:', error);
+            }
+        }
+
+        // Delete leg from strategy card - sending h_row as string cleanly
+        async function deleteLegFromStrategy(h_row, leg_idx) {
+            if (!confirm('Are you sure you want to remove this options leg?')) return;
+            try {
+                const res = await fetch('/api/strategy/leg/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        header_row: h_row,
+                        leg_index: parseInt(leg_idx)
+                    })
+                });
+                if (res.ok) fetchAppState();
+            } catch (error) {
+                console.error('Error deleting leg:', error);
+            }
+        }
+
+        // Toggle EXECUTE (GO) trigger
+        async function toggleGoTrigger(h_row) {
+            const strat = activeStrategies[h_row];
+            if (!strat) return;
+            const newVal = strat.execute_trigger === 'GO' ? '' : 'GO';
+            await updateStrategyHeader(h_row, 'execute_trigger', newVal);
+            fetchAppState();
+        }
+
+        // Global Emergency Panic Stop (CONFIRMATION REMOVED FOR MAXIMUM SPEED!)
+        async function triggerPanicStop() {
+            try {
+                const res = await fetch('/api/engine/panic-stop', { method: 'POST' });
+                if (res.ok) {
+                    fetchAppState();
+                }
+            } catch (error) {
+                console.error('Error triggering panic stop:', error);
+            }
+        }
+
+        // Delete strategy completely - sending h_row as string cleanly
+        async function deleteStrategy(h_row) {
+            if (!confirm('Are you sure you want to delete this strategy spread?')) return;
+            try {
+                const res = await fetch('/api/strategy/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ header_row: h_row })
+                });
+                if (res.ok) {
+                    delete activeStrategies[h_row];
+                    renderStrategies();
+                }
+            } catch (error) {
+                console.error('Error deleting strategy:', error);
+            }
+        }
+
+        // Clear terminal backend console
+        async function clearAllLogs() {
+            try {
+                const res = await fetch('/api/logs/clear', { method: 'POST' });
+                if (res.ok) {
+                    document.getElementById('console-logs').innerHTML = '';
+                    lastConsoleLength = 0;
+                }
+            } catch (error) {
+                console.error('Error clearing terminal logs:', error);
+            }
+        }
+
+        // Dynamic Datalist Updates for Symbol suggestions
+        let lastRenderedSegment = '';
+        let lastSymbolsLength = 0;
+        
+        function updateSymbolDatalist() {
+            const listEl = document.getElementById('symbol-list');
+            if (!listEl) return;
+            const segment = document.getElementById('form-segment').value;
+            const symbols = segment === 'MCX' ? mcxSymbols : nfoSymbols;
+            
+            // Only update DOM if the segment has changed or symbols array length has changed
+            if (segment === lastRenderedSegment && symbols.length === lastSymbolsLength && listEl.children.length > 0) {
+                return;
+            }
+            
+            listEl.innerHTML = symbols.map(sym => `<option value="${sym}"></option>`).join('');
+            lastRenderedSegment = segment;
+            lastSymbolsLength = symbols.length;
+        }
+
+        // Dynamic Datalist Updates for Expiries
+        let lastExpirySegment = '';
+        let lastExpiriesLen = 0;
+        
+        function updateExpiryDatalist() {
+            const listEl = document.getElementById('expiry-list');
+            if (!listEl) return;
+            const segment = document.getElementById('form-segment').value;
+            const expiries = segment === 'MCX' ? mcxExpiries : nfoExpiries;
+            
+            // Only update DOM if the segment has changed or expiries array length has changed
+            if (segment === lastExpirySegment && expiries.length === lastExpiriesLen && listEl.children.length > 0) {
+                return;
+            }
+            
+            listEl.innerHTML = expiries.map(exp => `<option value="${exp}"></option>`).join('');
+            lastExpirySegment = segment;
+            lastExpiriesLen = expiries.length;
+        }
+
+        // Simplified Add Strategy Modal controls
+        function openAddModal() {
+            document.getElementById('add-modal').classList.add('show');
+            document.getElementById('form-symbol').value = '';
+            document.getElementById('form-multiplier').value = '1';
+            document.getElementById('form-legs-count').value = '2';
+            
+            handleSegmentChange('NFO');
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.remove('show');
+        }
+
+        function handleSegmentChange(val) {
+            updateExpiryDatalist();
+            updateSymbolDatalist();
+            
+            const expiryInput = document.getElementById('form-expiry');
+            const expiries = val === 'MCX' ? mcxExpiries : nfoExpiries;
+            if (expiries.length > 0) {
+                expiryInput.value = expiries[0];
+            } else {
+                expiryInput.value = '';
+            }
+        }
+
+        function handleSymbolChange(val) {
+            const sym = val.toUpperCase().trim();
+            const segmentSelect = document.getElementById('form-segment');
+            
+            const mcxCommodities = ['GOLD', 'SILVER', 'CRUDEOIL', 'NATURALGAS', 'GOLDM', 'SILVERM', 'CRUDEOILM', 'NATGASMINI'];
+            const matchedCommodity = mcxCommodities.some(c => sym.startsWith(c));
+            
+            if (matchedCommodity && segmentSelect.value !== 'MCX') {
+                segmentSelect.value = 'MCX';
+                handleSegmentChange('MCX');
+            } else if (!matchedCommodity && segmentSelect.value !== 'NFO') {
+                segmentSelect.value = 'NFO';
+                handleSegmentChange('NFO');
+            }
+        }
+
+        // Simplified Form Submit handler
+        async function submitStrategyForm(event) {
+            event.preventDefault();
+            
+            const symbol = document.getElementById('form-symbol').value.toUpperCase().trim();
+            const expiry = document.getElementById('form-expiry').value;
+            const multiplier = parseFloat(document.getElementById('form-multiplier').value);
+            const legsCount = parseInt(document.getElementById('form-legs-count').value);
+            const segment = document.getElementById('form-segment').value;
+
+            const payload = {
+                symbol,
+                expiry,
+                strategy_lot: multiplier,
+                legs_count: legsCount,
+                exch_seg: segment
+            };
+
+            try {
+                const res = await fetch('/api/strategy/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (res.ok) {
+                    closeAddModal();
+                    fetchAppState();
+                } else {
+                    const err = await res.json();
+                    alert(`Failed to initialize strategy: ${err.message || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error adding strategy:', error);
+                alert('Connection failure with the backend API.');
+            }
+        }
+    </script>
+    <datalist id="symbol-list"></datalist>
+    <datalist id="expiry-list"></datalist>
+</body>
+</html>
